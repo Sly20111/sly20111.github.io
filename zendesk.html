@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SLY: connecting Zendesk…</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #03060c; color: #9fe3ff;
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; text-align: center; }
+  a { color: #7fd6ff; }
+</style>
+</head>
+<body>
+<main>
+  <p>Handing the Zendesk sign-in back to SLY on your computer…</p>
+  <p id="manual" hidden>If nothing happens, make sure SLY is running, then <a id="go" href="#">continue</a>.</p>
+</main>
+<script>
+  // Relay for SLY's Zendesk sign-in. Zendesk only accepts https return addresses, so it returns
+  // here, and this page passes the result straight on to SLY running on this same computer.
+  // It forwards only the sign-in fields, only to localhost, and loads nothing else.
+  (function () {
+    var src = new URLSearchParams(window.location.search);
+    var out = new URLSearchParams();
+    ["code", "state", "error", "error_description"].forEach(function (k) {
+      var v = src.get(k);
+      if (v !== null) out.set(k, v.slice(0, 2000));
+    });
+    var target = "http://localhost:8765/zendesk/callback?" + out.toString();
+    document.getElementById("go").href = target;
+    document.getElementById("manual").hidden = false;
+    window.location.replace(target);
+  })();
+</script>
+</body>
+</html>
